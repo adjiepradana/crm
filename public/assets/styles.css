@@ -2679,6 +2679,334 @@ pre.code {
   border: none;
 }
 
+/* ---------- Logistik & Pelacakan JNE (Full Integration) ---------- */
+.tracking-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.tracking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--edge);
+  gap: 16px;
+}
+.tracking-awb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  color: var(--heading);
+}
+.tracking-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px;
+  background: var(--well);
+  border-radius: var(--radius);
+  border: 1px solid var(--edge-soft);
+  position: relative;
+  gap: 8px;
+}
+.tracking-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  flex: 1;
+  z-index: 1;
+}
+.tracking-step .step-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+.tracking-step.is-active {
+  color: var(--gold-200);
+}
+.tracking-step.is-active .step-icon {
+  background: var(--gold-400);
+  color: var(--onyx-950);
+  border-color: var(--gold-200);
+  box-shadow: 0 0 12px rgba(200, 155, 60, 0.35);
+}
+.tracking-step.is-active.is-success {
+  color: var(--success);
+}
+.tracking-step.is-active.is-success .step-icon {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(46, 125, 50, 0.35);
+}
+.tracking-details-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+.tracking-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tracking-manifest {
+  margin-top: 4px;
+}
+.manifest-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold-200);
+  margin-bottom: 14px;
+}
+.manifest-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-left: 2px solid var(--edge-strong);
+  padding-left: 18px;
+  margin-left: 8px;
+}
+.manifest-item {
+  position: relative;
+}
+.manifest-dot {
+  position: absolute;
+  left: -25px;
+  top: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  border: 2px solid var(--surface);
+}
+.manifest-item:first-child .manifest-dot {
+  background: var(--gold-300);
+  box-shadow: 0 0 8px rgba(200, 155, 60, 0.5);
+}
+.manifest-desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--heading);
+  line-height: 1.4;
+}
+.manifest-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+/* Modal Form: Buat Pengiriman Emas */
+.shipment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.shipment-section {
+  background: var(--well);
+  border: 1px solid var(--edge-soft);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+.shipment-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-200);
+  margin-bottom: 14px;
+}
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.weight-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.btn-preset {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-preset:hover,
+.btn-preset.is-active {
+  border-color: var(--gold-200);
+  color: var(--gold-100);
+  background: rgba(200, 155, 60, 0.12);
+}
+.cust-selected-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--edge-soft);
+  margin-top: 6px;
+  font-size: 12px;
+}
+.rates-results-area {
+  padding: 14px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  margin-top: 8px;
+}
+.rates-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.rate-card-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--well);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  position: relative;
+}
+.rate-card-item:hover {
+  border-color: var(--gold-200);
+  transform: translateY(-1px);
+}
+.rate-card-item.is-selected {
+  border-color: var(--gold-400);
+  background: linear-gradient(135deg, rgba(200, 155, 60, 0.12), rgba(30, 77, 183, 0.06));
+  box-shadow: 0 0 0 1px var(--gold-400);
+}
+.rate-card--jne {
+  border-left: 4px solid #ef4444;
+}
+.rate-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rate-col-header strong {
+  font-size: 13px;
+  color: var(--heading);
+}
+.rate-col-body {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+.rate-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--heading);
+}
+.rate-card-item.is-selected .rate-price {
+  color: var(--gold-100);
+}
+
+/* Empty State Pengiriman */
+.shipments-empty {
+  padding: 56px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.shipments-empty__icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(200, 155, 60, 0.12);
+  color: var(--gold-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+.shipments-empty__title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--heading);
+  margin: 0;
+}
+.shipments-empty__desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 440px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+  .tracking-stepper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .tracking-details-card {
+    grid-template-columns: 1fr;
+  }
+  .rates-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

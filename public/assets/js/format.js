@@ -79,6 +79,15 @@ export const LABELS = {
     HIGH: ["High", "warning"],
     URGENT: ["Urgent", "danger"],
   },
+  shipmentStatus: {
+    PREPARING: ["Menyiapkan Paket", "warning"],
+    DISPATCHED: ["Resi Terbit", "brand"],
+    IN_TRANSIT: ["Dalam Pengiriman", "info"],
+    DELIVERED: ["Paket Terkirim", "success"],
+    RETURNED: ["Retur / Kembali", "danger"],
+    FAILED: ["Gagal Kirim", "danger"],
+    CANCELLED: ["Dibatalkan", "neutral"],
+  },
   tier: {
     REGULER: ["Regular", "neutral"],
     SILVER: ["Silver", "info"],

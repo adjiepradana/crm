@@ -18,6 +18,8 @@ import { createNotificationService } from "./modules/notifications/notification.
 import { createPartnerService } from "./modules/partner/partner.service.js";
 import { createGoldPriceService } from "./modules/pricing/goldPrice.service.js";
 import { createSegmentService } from "./modules/segments/segment.service.js";
+import { createCourierClient } from "./modules/shipments/courier.client.js";
+import { createShipmentService } from "./modules/shipments/shipment.service.js";
 import { createTicketService } from "./modules/tickets/ticket.service.js";
 import { createUserService } from "./modules/users/user.service.js";
 import {
@@ -72,6 +74,19 @@ export async function buildContainer(config, logger) {
   });
   const pricing = createGoldPriceService({ uow, cache, logger });
 
+  const courierClient = createCourierClient({
+    apiKey: config.courier.apiKey,
+    baseUrl: config.courier.baseUrl,
+    logger,
+  });
+  const shipments = createShipmentService({
+    uow,
+    courierClient,
+    bus,
+    logger,
+    config,
+  });
+
   const services = Object.freeze({
     auth,
     users: createUserService({ uow, auth }),
@@ -91,6 +106,7 @@ export async function buildContainer(config, logger) {
     notifications,
     pricing,
     tickets: createTicketService({ uow, bus, logger }),
+    shipments,
     segments: createSegmentService({ uow, customers, intake, logger }),
     customerTransfer: createCustomerTransfer({
       uow,
@@ -133,6 +149,25 @@ export async function buildContainer(config, logger) {
   bus.subscribe("ticket.escalated", ({ ticketId, reason }) =>
     logger.warn("ticket.sla_breach_escalated", { ticketId, reason }),
   );
+  bus.subscribe("shipment.created", async ({ shipment, customer }) => {
+    logger.info("shipment.created_event", {
+      shipmentId: shipment.id,
+      waybill: shipment.waybillNumber,
+      customer: customer?.fullName,
+    });
+    if (shipment.recipientPhone && shipment.waybillNumber) {
+      try {
+        const text = `Halo Bapak/Ibu ${shipment.recipientName}, pesanan emas Anda (${shipment.productName}) telah berhasil diproses untuk pengiriman via JNE Express.\n\nNomor Resi: ${shipment.waybillNumber}\nLayanan: ${shipment.serviceCode}\nEstimasi Tiba: ${shipment.etd || "1-2 hari"}\n\nLacak status pengiriman Anda di CRM RajaEmas.id: http://${config.http.host}:${config.http.port}/#/shipments?waybill=${shipment.waybillNumber}\n\nTerima kasih telah mempercayai Raja Emas Indonesia.`;
+        await whatsapp.send({
+          to: shipment.recipientPhone,
+          text,
+          templateCode: "SHIPMENT_DISPATCHED",
+        });
+      } catch (err) {
+        logger.warn("shipment.notification_failed", { error: err.message });
+      }
+    }
+  });
 
   return Object.freeze({
     config,

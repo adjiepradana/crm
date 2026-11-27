@@ -11,6 +11,7 @@ import { createInteractionRepository } from "../modules/interactions/interaction
 import { createNotificationRepository } from "../modules/notifications/notification.repository.js";
 import { createGoldPriceRepository } from "../modules/pricing/goldPrice.repository.js";
 import { createSegmentRepository } from "../modules/segments/segment.repository.js";
+import { createShipmentRepository } from "../modules/shipments/shipment.repository.js";
 import { createTicketRepository } from "../modules/tickets/ticket.repository.js";
 
 /** Builds every repository on one executor (the pool or a transaction client). */
@@ -29,5 +30,6 @@ export const buildRepositories = (executor) =>
     notifications: createNotificationRepository(executor),
     goldPricing: createGoldPriceRepository(executor),
     tickets: createTicketRepository(executor),
+    shipments: createShipmentRepository(executor),
     audit: createAuditRepository(executor),
   });

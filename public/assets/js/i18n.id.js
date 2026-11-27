@@ -11,6 +11,8 @@ export const EXACT = {
   Appointments: "Janji Temu",
   Branches: "Alamat Cabang",
   "Alamat Cabang": "Alamat Cabang",
+  "Logistics & JNE": "Logistik & Resi JNE",
+  "Tracking Pengiriman Emas JNE": "Tracking Pengiriman Emas JNE",
   "Appraisals & Buyback": "Taksiran & Buyback",
   "Branch Appointments": "Janji Temu Cabang",
   "Customer Profile": "Profil Nasabah",

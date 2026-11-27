@@ -17,6 +17,7 @@ import { renderLogin } from "./views/login.js";
 import { renderIntegrations } from "./views/integrations.js";
 import { renderOverview } from "./views/overview.js";
 import { renderPasswordSetup, renderSettings } from "./views/settings.js";
+import { renderShipments } from "./views/shipments.js";
 import { renderTickets } from "./views/tickets.js?v=21";
 import { renderUsers } from "./views/users.js";
 import { LABELS } from "./format.js";
@@ -74,6 +75,13 @@ const NAV = [
     label: "Tickets & SLA",
     icon: "ticket",
     permission: "ticket:read",
+  },
+  {
+    key: "shipments",
+    href: "#/shipments",
+    label: "Logistics & JNE",
+    icon: "truck-fast",
+    permission: "shipment:read",
   },
   {
     key: "branches",
@@ -134,6 +142,12 @@ const ROUTES = [
     nav: "tickets",
     title: "Tickets & SLA",
     view: renderTickets,
+  },
+  {
+    pattern: /^#\/shipments(?:\?.*)?$/,
+    nav: "shipments",
+    title: "Logistik & Resi JNE",
+    view: renderShipments,
   },
   {
     pattern: /^#\/branches$/,

@@ -24,13 +24,23 @@ import { registerInteractionRoutes } from "./modules/interactions/interaction.ro
 import { registerPartnerRoutes } from "./modules/partner/partner.routes.js";
 import { registerGoldPriceRoutes } from "./modules/pricing/goldPrice.routes.js";
 import { registerSegmentRoutes } from "./modules/segments/segment.routes.js";
+import { registerShipmentRoutes } from "./modules/shipments/shipment.routes.js";
 import { registerTicketRoutes } from "./modules/tickets/ticket.routes.js";
 import { registerUserRoutes } from "./modules/users/user.routes.js";
 import { registerWebhookRoutes } from "./modules/webhooks/webhook.routes.js";
 
 const isProbe = (ctx) => ctx.path === "/healthz" || ctx.path === "/readyz";
 
-function buildRouter({ config, cache, bus, uow, services, health, db, logger }) {
+function buildRouter({
+  config,
+  cache,
+  bus,
+  uow,
+  services,
+  health,
+  db,
+  logger,
+}) {
   const guard = Object.freeze({
     authenticate: authenticate(services.auth),
     authorize,
@@ -65,6 +75,7 @@ function buildRouter({ config, cache, bus, uow, services, health, db, logger }) 
   registerAppraisalRoutes(router, { appraisals: services.appraisals, guard });
   registerGoldPriceRoutes(router, { pricing: services.pricing, guard });
   registerTicketRoutes(router, { tickets: services.tickets, guard });
+  registerShipmentRoutes(router, { shipments: services.shipments, guard });
   registerSegmentRoutes(router, { segments: services.segments, guard });
   registerIntegrationRoutes(router, {
     integrations: services.integrations,

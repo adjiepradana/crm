@@ -142,6 +142,18 @@ export function loadConfig(env = process.env) {
           ? nodeEnv !== "production"
           : env.INTEGRATION_ALLOW_PRIVATE_HOSTS === "true",
     },
+    courier: {
+      apiKey:
+        env.COURIER_API_KEY ||
+        "JVWcXS0BXeWB3qfXsegMrIbYjOu68NziAH5gK5R0K5pZx1ohV6",
+      baseUrl: env.COURIER_BASE_URL || "https://use.api.co.id",
+      defaultOriginDistrict: env.COURIER_DEFAULT_ORIGIN_DISTRICT || "317305",
+      defaultSenderName: env.COURIER_SENDER_NAME || "Raja Emas Indonesia",
+      defaultSenderPhone: env.COURIER_SENDER_PHONE || "081199998888",
+      defaultSenderAddress:
+        env.COURIER_SENDER_ADDRESS ||
+        "Jl. Kebon Jeruk Raya No. 27, Jakarta Barat",
+    },
     cluster: { workers: workers(env.CLUSTER_WORKERS) },
     log: { level: env.LOG_LEVEL ?? "info" },
   });
