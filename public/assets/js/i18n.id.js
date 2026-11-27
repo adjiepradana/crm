@@ -475,6 +475,37 @@ export const EXACT = {
   "Sign out of other devices": "Keluar dari perangkat lain",
   "Signed out of all other devices": "Telah keluar dari semua perangkat lain",
 
+  /* ---------- User Registration ---------- */
+  'User Registration': 'Registrasi User',
+  'Check Phone Number': 'Cek Nomor HP',
+  'Check Account': 'Periksa Akun',
+  'Checks existing customers in the CRM database (Store, Mobile App, E-Commerce, plus IonBit simulation) before registering a new user.':
+    'Memeriksa akun lama di database CRM (Cabang, Mobile App, E-Commerce, serta simulasi IonBit) sebelum mendaftarkan user baru.',
+  'Phone number (e.g. 081234567801 or a new number)':
+    'Nomor HP (mis. 081234567801 atau nomor baru)',
+  'New User Registration': 'Registrasi User Baru',
+  'Register & Save to CRM': 'Daftar & Simpan ke CRM',
+  'Activate & Update in CRM': 'Aktifkan & Perbarui di CRM',
+  'Preferred REI branch': 'Cabang pilihan REI',
+  'Select branch (optional)': 'Pilih cabang (opsional)',
+  'Address (optional)': 'Alamat (opsional)',
+  'Street, RT/RW, sub-district': 'Jalan, RT/RW, kelurahan, kecamatan',
+  'OTP code (simulation)': 'Kode OTP (simulasi)',
+  '123456 for Verified': 'Isi 123456 agar langsung Terverifikasi',
+  'Min. 10 characters (letters & numbers)': 'Min. 10 karakter (huruf & angka)',
+  'Repeat password': 'Ketik ulang kata sandi',
+  'Channels / Clusters': 'Kanal / Klaster',
+  'No linked channels yet': 'Belum ada kanal tertaut',
+  'Customer ID': 'ID Nasabah',
+  'Simulate OTP Verification': 'Simulasikan Verifikasi OTP',
+  'App verification status updated to Verified':
+    'Status verifikasi aplikasi diperbarui menjadi Terverifikasi',
+  'Open Customer Profile': 'Buka Profil Nasabah',
+  'Register Another User': 'Daftar / Cek User Lain',
+  'New user registered and saved to CRM': 'User baru berhasil didaftarkan & disimpan ke CRM',
+  'Existing account activated and updated in CRM':
+    'Akun lama berhasil diaktivasi & diperbarui di CRM',
+
   /* ---------- Server messages (errors & validation) ---------- */
   "Invalid request": "Permintaan tidak valid",
   "Authentication required": "Autentikasi diperlukan",

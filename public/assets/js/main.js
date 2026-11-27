@@ -19,6 +19,7 @@ import { renderOverview } from "./views/overview.js";
 import { renderPasswordSetup, renderSettings } from "./views/settings.js";
 import { renderShipments } from "./views/shipments.js";
 import { renderTickets } from "./views/tickets.js?v=21";
+import { renderUserRegistration } from "./views/userRegistration.js";
 import { renderUsers } from "./views/users.js";
 import { LABELS } from "./format.js";
 
@@ -68,6 +69,13 @@ const NAV = [
     label: "Appraisals & Buyback",
     icon: "scale",
     permission: "appraisal:read",
+  },
+  {
+    key: "register-user",
+    href: "#/register-user",
+    label: "User Registration",
+    icon: "user-plus",
+    permission: "customer:write",
   },
   {
     key: "tickets",
@@ -148,6 +156,12 @@ const ROUTES = [
     nav: "shipments",
     title: "Logistik & Resi JNE",
     view: renderShipments,
+  },
+  {
+    pattern: /^#\/register-user$/,
+    nav: "register-user",
+    title: "User Registration",
+    view: renderUserRegistration,
   },
   {
     pattern: /^#\/branches$/,
