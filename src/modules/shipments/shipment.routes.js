@@ -21,6 +21,7 @@ const ratesSchema = v.object({
   originDistrict: v.string({ min: 3, max: 16 }),
   destinationDistrict: v.string({ required: true, min: 3, max: 16 }),
   weight: v.integer({ min: 1, max: 50_000, default: 1000 }),
+  senderAddressId: v.string({ max: 32 }),
 });
 
 const createSchema = v.object({
@@ -40,6 +41,7 @@ const createSchema = v.object({
   weightGram: v.number({ min: 1, max: 50_000, default: 1000 }),
   shippingCost: v.number({ min: 0, default: 0 }),
   etd: v.string({ max: 32 }),
+  pickedUpTime: v.string({ max: 64 }),
 });
 
 const locationsSchema = v.object({

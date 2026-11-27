@@ -450,6 +450,7 @@ export async function renderShipments(view, { user, branches, can }) {
 
             const res = await api("/shipments/rates", {
               query: {
+                senderAddressId: "198",
                 originDistrict: originDistrictSelect.value,
                 destinationDistrict: destDistrictSelect.value,
                 weight: weightGramInput.value || 1000,

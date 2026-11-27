@@ -78,14 +78,26 @@ export function createCourierClient({
   return Object.freeze({
     /**
      * Cek tarif & dapatkan quote_id aktif
-     * @param {{ originDistrict: string, destinationDistrict: string, weight?: number }}
+     * @param {{ originDistrict: string, destinationDistrict: string, weight?: number, senderAddressId?: string|number }}
      */
-    async getRates({ originDistrict, destinationDistrict, weight = 1000 }) {
+    async getRates({
+      originDistrict,
+      destinationDistrict,
+      weight = 1000,
+      senderAddressId = "198",
+    }) {
       const qs = new URLSearchParams({
-        origin_district_code: String(originDistrict),
         destination_district_code: String(destinationDistrict),
         weight: String(weight),
       });
+
+      // API api.co.id mengharuskan sender_address_id agar quote terhubung ke alamat fisik pengirim.
+      // Jika sender_address_id disertakan, origin_district_code tidak boleh dilewatkan agar tidak menimpa pengirim.
+      if (senderAddressId) {
+        qs.set("sender_address_id", String(senderAddressId));
+      } else if (originDistrict) {
+        qs.set("origin_district_code", String(originDistrict));
+      }
 
       const res = await request(`/courier/v2/rates?${qs.toString()}`, {
         method: "GET",
@@ -116,7 +128,13 @@ export function createCourierClient({
       recipientAddress,
       productName = "Logam Mulia Emas",
       productPrice = 1_000_000,
+      pickedUpTime,
     }) {
+      // Default jadwal pickup: besok pukul 10:00 WIB (03:00 UTC)
+      const defaultPickup = new Date();
+      defaultPickup.setDate(defaultPickup.getDate() + 1);
+      defaultPickup.setUTCHours(3, 0, 0, 0);
+
       const res = await request("/courier/v1/orders", {
         method: "POST",
         body: {
@@ -128,6 +146,7 @@ export function createCourierClient({
           recipient_address: recipientAddress,
           product_name: productName,
           product_price: Number(productPrice),
+          picked_up_time: pickedUpTime || defaultPickup.toISOString(),
         },
       });
 

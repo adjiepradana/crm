@@ -47,6 +47,7 @@ export function createShipmentService({
       originDistrict = defaultOrigin,
       destinationDistrict,
       weight = 1000,
+      senderAddressId,
     }) {
       if (!destinationDistrict) {
         throw Errors.badRequest("destinationDistrict wajib diisi");
@@ -55,6 +56,7 @@ export function createShipmentService({
         originDistrict,
         destinationDistrict,
         weight,
+        senderAddressId,
       });
     },
 
@@ -81,6 +83,7 @@ export function createShipmentService({
           recipientAddress: input.recipientAddress,
           productName: input.productName || "Logam Mulia Emas",
           productPrice: input.productPrice || 1_000_000,
+          pickedUpTime: input.pickedUpTime,
         });
       } catch (err) {
         logger?.error?.("shipment.courier_order_failed", {
