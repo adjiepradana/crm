@@ -749,6 +749,12 @@ dialog.modal,
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.kpi__value--currency {
+  font-size: 20px !important;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-top: 14px;
+}
 
 /* ---------- Toolbar & form controls ---------- */
 .toolbar {
@@ -2987,6 +2993,202 @@ pre.code {
   max-width: 440px;
   margin: 0;
   line-height: 1.5;
+}
+
+/* Shipments Toolbar Modern Layout */
+.shipments-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+}
+.shipments-toolbar__filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 520px;
+  flex-wrap: wrap;
+}
+.shipments-toolbar__filters .select--compact {
+  min-width: 150px;
+  max-width: 190px;
+  flex: 0 1 auto;
+}
+.shipments-toolbar__filters .input {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+.shipments-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Modern Status Dot Pills */
+.shipment-status-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  width: fit-content;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+.status-pill__dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-pill--warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+.status-pill--warning .status-pill__dot {
+  background-color: #f59e0b;
+}
+.status-pill--brand {
+  background: rgba(200, 155, 60, 0.14);
+  color: var(--gold-100);
+  border: 1px solid rgba(200, 155, 60, 0.32);
+}
+.status-pill--brand .status-pill__dot {
+  background-color: var(--gold-300);
+}
+.status-pill--info {
+  background: rgba(59, 130, 246, 0.12);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.28);
+}
+.status-pill--info .status-pill__dot {
+  background-color: #3b82f6;
+}
+.status-pill--success {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+.status-pill--success .status-pill__dot {
+  background-color: #10b981;
+}
+.status-pill--danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+.status-pill--danger .status-pill__dot {
+  background-color: #ef4444;
+}
+.status-pill--neutral {
+  background: rgba(156, 163, 175, 0.12);
+  color: #9ca3af;
+  border: 1px solid rgba(156, 163, 175, 0.22);
+}
+.status-pill--neutral .status-pill__dot {
+  background-color: #6b7280;
+}
+
+/* Courier Badge & Metadata */
+.courier-badge-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.courier-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.courier-pill--jne {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.courier-pill--sicepat {
+  background: rgba(220, 38, 38, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+}
+.courier-pill--default {
+  background: var(--well);
+  color: var(--text-muted);
+  border: 1px solid var(--edge);
+}
+.courier-meta {
+  display: flex;
+  flex-direction: column;
+}
+.courier-service-code {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+/* Copy Button & Tracking Row */
+.btn-copy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 11px;
+}
+.btn-copy-icon:hover {
+  background: var(--well);
+  color: var(--gold-200);
+  border-color: var(--edge);
+}
+.shipment-row-tracking {
+  max-width: 220px;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.waybill-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 170px;
+}
+.recipient-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  max-width: 240px;
+  white-space: normal;
+}
+.recipient-cell .text-muted {
+  line-height: 1.35;
 }
 
 /* Responsive adjustments */

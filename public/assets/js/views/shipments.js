@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { h, icon, openModal, table, toast } from "../dom.js";
-import { badge, dateTime, LABELS, rupiah } from "../format.js";
+import { dateTime, rupiah } from "../format.js";
 
 const STATUS_OPTIONS = [
   ["", "Semua Status"],
@@ -10,6 +10,16 @@ const STATUS_OPTIONS = [
   ["DELIVERED", "Paket Terkirim"],
   ["RETURNED", "Retur / Kembali"],
 ];
+
+const STATUS_META = {
+  PREPARING: { label: "Menyiapkan Paket", tone: "warning", dot: "#f59e0b" },
+  DISPATCHED: { label: "Resi Terbit", tone: "brand", dot: "#d4af37" },
+  IN_TRANSIT: { label: "Dalam Perjalanan", tone: "info", dot: "#3b82f6" },
+  DELIVERED: { label: "Terkirim Sukses", tone: "success", dot: "#10b981" },
+  RETURNED: { label: "Retur / Kembali", tone: "danger", dot: "#ef4444" },
+  FAILED: { label: "Gagal Kirim", tone: "danger", dot: "#ef4444" },
+  CANCELLED: { label: "Dibatalkan", tone: "neutral", dot: "#6b7280" },
+};
 
 const PRESET_DISTRICTS = [
   { code: "317305", name: "Kebon Jeruk, Jakarta Barat (Pusat REI)" },
@@ -34,6 +44,7 @@ const WEIGHT_PRESETS = [
 ];
 
 function kpiCard(iconName, label, value, fullValue = value) {
+  const isCurrency = typeof value === "string" && value.includes("Rp");
   return h(
     "div",
     { class: "card kpi" },
@@ -43,7 +54,14 @@ function kpiCard(iconName, label, value, fullValue = value) {
       h("div", { class: "kpi__label" }, label),
       h("span", { class: "kpi__icon" }, icon(iconName)),
     ),
-    h("div", { class: "kpi__value", title: fullValue }, value),
+    h(
+      "div",
+      {
+        class: `kpi__value ${isCurrency ? "kpi__value--currency" : ""}`,
+        title: fullValue,
+      },
+      value,
+    ),
   );
 }
 
@@ -86,7 +104,7 @@ export async function renderShipments(view, { user, branches, can }) {
       });
       const updated = res.data;
       toast(
-        `Status terbaru: ${LABELS.shipmentStatus[updated.status]?.[0] || updated.status}`,
+        `Status terbaru: ${STATUS_META[updated.status]?.label || updated.status}`,
       );
       await load();
       if (onDone) onDone(updated);
@@ -100,6 +118,11 @@ export async function renderShipments(view, { user, branches, can }) {
     const isInTransit =
       shipment.status === "IN_TRANSIT" || shipment.status === "DISPATCHED";
     const isDispatched = shipment.status !== "PREPARING";
+    const statusMeta = STATUS_META[shipment.status] || {
+      label: shipment.status,
+      tone: "neutral",
+      dot: "#9ca3af",
+    };
 
     const content = h("div", { class: "tracking-modal-content" }, [
       h("div", { class: "tracking-header" }, [
@@ -116,7 +139,7 @@ export async function renderShipments(view, { user, branches, can }) {
                     title: "Salin No Resi",
                     onclick: () => {
                       navigator.clipboard.writeText(shipment.waybillNumber);
-                      toast("Nomor resi JNE berhasil disalin!");
+                      toast("Nomor resi berhasil disalin!");
                     },
                   },
                   [icon("copy"), " Salin Resi"],
@@ -126,16 +149,17 @@ export async function renderShipments(view, { user, branches, can }) {
           h("p", { class: "text-muted", style: "margin: 4px 0 0 0;" }, [
             `${shipment.courierCode?.toUpperCase() || "JNE"} Express • Layanan: `,
             h("strong", {}, shipment.serviceCode || "CTC"),
-            ` • Estimasi Tiba: ${shipment.etd || "1-2 hari"}`,
+            ` • Estimasi Tiba: ${shipment.etd || "1-2"} hr`,
           ]),
         ]),
         h("div", { class: "tracking-status-badge" }, [
-          badge(
-            ...(LABELS.shipmentStatus[shipment.status] || [
-              shipment.status,
-              "neutral",
-            ]),
-          ),
+          h("span", { class: `status-pill status-pill--${statusMeta.tone}` }, [
+            h("span", {
+              class: "status-pill__dot",
+              style: `background-color: ${statusMeta.dot};`,
+            }),
+            statusMeta.label,
+          ]),
         ]),
       ]),
 
@@ -364,7 +388,7 @@ export async function renderShipments(view, { user, branches, can }) {
             h("strong", {}, chosen.fullName),
             h("span", { class: "text-muted text-xs" }, `• Tier ${chosen.tierCode}`),
           ]),
-          badge("Nasabah Terverifikasi", "success"),
+          h("span", { class: "badge badge--success" }, "Nasabah Terverifikasi"),
         );
       }
     });
@@ -506,8 +530,12 @@ export async function renderShipments(view, { user, branches, can }) {
                             {},
                             `${r.courier_name} — ${r.service_name}`,
                           ),
-                          r.is_fastest ? badge("Tercepat", "brand") : null,
-                          r.is_cheapest ? badge("Termurah", "success") : null,
+                          r.is_fastest
+                            ? h("span", { class: "badge badge--brand" }, "Tercepat")
+                            : null,
+                          r.is_cheapest
+                            ? h("span", { class: "badge badge--success" }, "Termurah")
+                            : null,
                         ]),
                         h("div", { class: "rate-col-body" }, [
                           h(
@@ -845,101 +873,140 @@ export async function renderShipments(view, { user, branches, can }) {
 
       const columns = [
         {
-          label: "No. Pengiriman",
+          label: "No. Resi & Pengiriman",
           render: (s) =>
-            h("div", {}, [
-              h("strong", { style: "color: var(--heading);" }, s.shipmentNo),
-              h("div", { class: "text-muted text-xs" }, dateTime(s.createdAt)),
-            ]),
-        },
-        {
-          label: "Penerima",
-          render: (s) =>
-            h("div", {}, [
-              h("strong", {}, s.recipientName),
-              h("div", { class: "text-xs" }, s.recipientPhone),
-              s.customerName
-                ? h(
-                    "div",
-                    { class: "text-muted text-xs" },
-                    `Nasabah: ${s.customerName}`,
-                  )
-                : null,
-            ]),
-        },
-        {
-          label: "Kurir",
-          render: (s) =>
-            h("div", {}, [
-              h(
-                "strong",
-                { class: "text-brand" },
-                s.courierCode?.toUpperCase() || "JNE",
-              ),
-              h("div", { class: "text-xs text-muted" }, s.serviceCode || "CTC"),
-            ]),
-        },
-        {
-          label: "No. Resi (AWB)",
-          render: (s) =>
-            h("div", {}, [
+            h("div", { class: "waybill-cell" }, [
               s.waybillNumber
                 ? h("div", { class: "flex items-center gap-1" }, [
-                    h("code", { class: "badge badge--outline font-mono" }, s.waybillNumber),
+                    h(
+                      "strong",
+                      {
+                        class: "font-mono text-sm",
+                        style: "color: var(--heading); letter-spacing: 0.02em;",
+                      },
+                      s.waybillNumber,
+                    ),
                     h(
                       "button",
                       {
                         type: "button",
-                        class: "btn btn--icon-sm",
-                        title: "Salin AWB",
+                        class: "btn-copy-icon",
+                        title: "Salin Nomor Resi (AWB)",
                         onclick: (e) => {
                           e.stopPropagation();
                           navigator.clipboard.writeText(s.waybillNumber);
-                          toast("Resi disalin!");
+                          toast("Nomor resi disalin!");
                         },
                       },
                       icon("copy"),
                     ),
                   ])
-                : h("span", { class: "badge badge--warning" }, "Pending AWB"),
-              s.etd
-                ? h("div", { class: "text-xs text-muted" }, `ETD: ${s.etd} hr`)
-                : null,
+                : h("span", { class: "badge badge--warning text-xs" }, "Pending AWB"),
+              h("div", { class: "text-muted text-xs" }, [
+                dateTime(s.createdAt),
+                h("span", { style: "opacity: 0.4; margin: 0 5px;" }, "•"),
+                h("span", { class: "font-mono" }, s.shipmentNo),
+              ]),
             ]),
         },
         {
-          label: "Produk Emas",
+          label: "Penerima & Paket Emas",
           render: (s) =>
-            h("div", {}, [
-              h("div", { class: "text-xs font-semibold" }, s.productName),
+            h("div", { class: "recipient-cell" }, [
+              h("strong", { style: "color: var(--heading);" }, s.recipientName),
               h(
                 "div",
-                { class: "text-xs text-muted" },
-                `${rupiah(s.productPrice)} • ${s.weightGram}g`,
+                {
+                  class: "text-xs font-medium",
+                  style: "color: var(--gold-200); margin: 1px 0;",
+                },
+                s.productName,
               ),
+              h("div", { class: "text-muted text-xs" }, [
+                s.recipientPhone,
+                ` • ${rupiah(s.productPrice)} (${s.weightGram}g)`,
+              ]),
             ]),
         },
         {
-          label: "Status Terkini",
-          render: (s) =>
-            h("div", {}, [
-              badge(...(LABELS.shipmentStatus[s.status] || [s.status, "neutral"])),
+          label: "Kurir",
+          render: (s) => {
+            const courier = (s.courierCode || "JNE").toUpperCase();
+            const isJne = courier.includes("JNE");
+            const isSicepat = courier.includes("SICEPAT");
+            const pillClass = isJne
+              ? "courier-pill--jne"
+              : isSicepat
+                ? "courier-pill--sicepat"
+                : "courier-pill--default";
+            return h("div", { class: "courier-badge-box" }, [
+              h("span", { class: `courier-pill ${pillClass}` }, courier),
+              h("div", { class: "courier-meta" }, [
+                h(
+                  "span",
+                  { class: "courier-service-code" },
+                  s.serviceCode || "REG",
+                ),
+              ]),
+            ]);
+          },
+        },
+        {
+          label: "Status Pengiriman",
+          render: (s) => {
+            const meta = STATUS_META[s.status] || {
+              label: s.status,
+              tone: "neutral",
+              dot: "#9ca3af",
+            };
+            return h("div", { class: "shipment-status-cell" }, [
+              h("span", { class: `status-pill status-pill--${meta.tone}` }, [
+                h("span", {
+                  class: "status-pill__dot",
+                  style: `background-color: ${meta.dot};`,
+                }),
+                meta.label,
+              ]),
               s.latestCheckpoint
                 ? h(
                     "div",
                     {
-                      class: "text-xs text-muted truncate max-w-xs mt-1",
+                      class: "shipment-row-tracking",
                       title: s.latestCheckpoint,
                     },
                     s.latestCheckpoint,
+                  )
+                : null,
+            ]);
+          },
+        },
+        {
+          label: "Ongkir",
+          align: "right",
+          render: (s) =>
+            h("div", { style: "text-align: right;" }, [
+              h(
+                "strong",
+                {
+                  class: "font-mono text-sm",
+                  style: "color: var(--heading);",
+                },
+                rupiah(s.shippingCost || 0),
+              ),
+              s.etd
+                ? h(
+                    "div",
+                    { class: "text-muted text-xs" },
+                    `ETD ${s.etd}${String(s.etd).toLowerCase().includes("hari") || String(s.etd).toLowerCase().includes("hr") ? "" : " hr"}`,
                   )
                 : null,
             ]),
         },
         {
           label: "Aksi",
+          align: "right",
           render: (s) =>
-            h("div", { class: "flex gap-1" }, [
+            h("div", { class: "flex gap-1 justify-end", style: "justify-content: flex-end;" }, [
               h(
                 "button",
                 {
@@ -959,7 +1026,7 @@ export async function renderShipments(view, { user, branches, can }) {
                     {
                       type: "button",
                       class: "btn btn--compact btn--ghost",
-                      title: "Sinkronkan Live JNE",
+                      title: "Sinkronkan Status Ekspedisi",
                       onclick: (e) => {
                         e.stopPropagation();
                         syncTracking(s);
@@ -972,7 +1039,9 @@ export async function renderShipments(view, { user, branches, can }) {
         },
       ];
 
-      const tElement = table(columns, shipments, (s) => showTrackingModal(s));
+      const tElement = table(columns, shipments, {
+        onRowClick: (s) => showTrackingModal(s),
+      });
       results.replaceChildren(tElement);
     } catch (err) {
       results.replaceChildren(
@@ -992,40 +1061,47 @@ export async function renderShipments(view, { user, branches, can }) {
   });
   if (branchSelect) branchSelect.addEventListener("change", load);
 
-  const toolbar = h("div", { class: "card toolbar" }, [
-    statusSelect,
-    searchInput,
-    branchSelect,
-    h("div", { class: "spacer" }),
+  const toolbar = h("div", { class: "card shipments-toolbar" }, [
     h(
-      "button",
-      {
-        type: "button",
-        class: "btn btn--ghost",
-        onclick: openDirectTrackModal,
-      },
-      [icon("search"), " Lacak Resi Cepat"],
+      "div",
+      { class: "shipments-toolbar__filters" },
+      [statusSelect, searchInput, branchSelect].filter(Boolean),
     ),
-    can("shipment:write")
-      ? h(
+    h(
+      "div",
+      { class: "shipments-toolbar__actions" },
+      [
+        h(
           "button",
           {
             type: "button",
-            class: "btn btn--gold",
-            onclick: openCreateShipmentModal,
+            class: "btn btn--ghost",
+            onclick: openDirectTrackModal,
           },
-          [icon("plus"), " Buat Pengiriman Emas & Resi"],
-        )
-      : null,
+          [icon("search"), " Lacak Resi Cepat"],
+        ),
+        can("shipment:write")
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "btn btn--gold",
+                onclick: openCreateShipmentModal,
+              },
+              [icon("plus"), " Buat Pengiriman Emas & Resi"],
+            )
+          : null,
+      ].filter(Boolean),
+    ),
   ]);
 
   view.replaceChildren(
     h("div", { class: "view-header" }, [
-      h("h1", { class: "view-header__title" }, "Logistik & Resi JNE"),
+      h("h1", { class: "view-header__title" }, "Logistik & Resi Ekspedisi"),
       h(
         "p",
         { class: "view-header__subtitle" },
-        "Manajemen Pengiriman Emas & Pelacakan Resi JNE Express Real-time (Gateway api.co.id)",
+        "Manajemen Pengiriman Emas & Pelacakan Resi Real-time (Gateway api.co.id)",
       ),
     ]),
     statsContainer,
